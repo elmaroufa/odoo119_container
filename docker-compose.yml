@@ -1,0 +1,51 @@
+# docker-compose.yml — Odoo 19
+# Note: la clé 'version' est dépréciée depuis Docker Compose v2, on la retire
+services:
+  web:
+    container_name: odoo19
+    image: odoo:19.0
+    depends_on:
+     - db
+    ports:
+      - "8069:8069"   # interface web
+      - "8072:8072"   # port gevent / live-chat (remplace le longpolling-port de Odoo ≤16)
+    volumes:
+      - odoo19-data:/var/lib/odoo
+      - ./conf/odoo.conf:/etc/odoo/odoo.conf
+      - ./modules/external-addons:/mnt/external-addons
+    
+
+    
+
+  db:
+    container_name: postgres-19
+    image: postgres:16          # Postgres 16 recommandé pour Odoo 19
+    env_file: .env
+    ports:
+      - "5544:5432"
+    volumes:
+      - postgres-19-data:/var/lib/postgresql/data/pgdata
+    
+    
+
+  pgadmin:
+    container_name: pgadmin-19
+    image: dpage/pgadmin4:latest
+    depends_on:
+      - db
+    environment:
+      PGADMIN_DEFAULT_EMAIL: db@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_LISTEN_PORT: 80
+    ports:
+      - "8099:80"
+    volumes:
+      - pgadmin-19-data:/var/lib/pgadmin
+    links:
+      - "db:psql-odoo-server"
+    
+
+volumes:
+  odoo19-data:
+  postgres-19-data:
+  pgadmin-19-data:
